@@ -14,13 +14,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
@@ -36,6 +40,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -68,6 +75,11 @@ fun BoxFormScreen(
     val desc = descDraft ?: state.currentBoxDetail?.boxDesc.orEmpty()
     val isSaving = state.asyncLoadSave is AsyncLoad.Loading
     val canSave = !isSaving && !state.isLoading && !state.loadFailed
+    val nameFocus = remember { FocusRequester() }
+    val save = {
+        showNameError = name.isBlank()
+        if (showNameError) nameFocus.requestFocus() else onSave(name.trim(), desc.trim())
+    }
 
     Box(modifier
         .fillMaxSize()
@@ -83,7 +95,7 @@ fun BoxFormScreen(
                 BoxFormIconButton("f060", stringResource(R.string.library_back), onBack, !isSaving)
                 Text(
                     text = stringResource(
-                        if (state.isEditing) R.string.title_edit_box else R.string.title_create_box
+                        if (state.isEditing) R.string.title_edit_box else R.string.box_create_action
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -92,10 +104,9 @@ fun BoxFormScreen(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                BoxFormIconButton("f00c", stringResource(R.string.save), {
-                    showNameError = name.trim().isEmpty()
-                    if (!showNameError) onSave(name.trim(), desc.trim())
-                }, canSave)
+                if (state.isEditing) {
+                    BoxFormIconButton("f00c", stringResource(R.string.save), save, canSave)
+                }
             }
             HorizontalDivider()
             if (state.loadFailed) {
@@ -104,10 +115,16 @@ fun BoxFormScreen(
             Column(
                 Modifier
                     .weight(1f)
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                if (!state.isEditing) {
+                    BoxGalleryPreview(name, desc, state.isUsePasscode)
+                }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
@@ -115,15 +132,14 @@ fun BoxFormScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.basic_info),
-                            style = TextStyles.TextTitleMedium
-                        )
-                        Spacer(Modifier.height(8.dp))
+                        if (state.isEditing) {
+                            Text(stringResource(R.string.basic_info), style = TextStyles.TextTitleMedium)
+                            Spacer(Modifier.height(8.dp))
+                        }
                         OutlinedTextField(
                             value = name,
                             onValueChange = { nameDraft = it; showNameError = false },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
                             enabled = !isSaving,
                             singleLine = true,
                             textStyle = TextStyles.TextBody,
@@ -145,9 +161,11 @@ fun BoxFormScreen(
                             modifier = Modifier.fillMaxWidth(),
                             enabled = !isSaving,
                             textStyle = TextStyles.TextBody,
-                            label = { Text(stringResource(R.string.desc)) },
+                            label = {
+                                Text(stringResource(if (state.isEditing) R.string.desc else R.string.box_create_optional_description))
+                            },
                             placeholder = { Text(stringResource(R.string.desc_box_hint)) },
-                            minLines = 5,
+                            minLines = if (state.isEditing) 5 else 2,
                         )
                     }
                 }
@@ -158,28 +176,32 @@ fun BoxFormScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.passcode_desc),
-                            style = TextStyles.TextBody,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                         Row(
                             Modifier
                                 .fillMaxWidth()
                                 .toggleable(
                                     value = state.isUsePasscode,
                                     enabled = !isSaving,
-                                    role = Role.Checkbox,
+                                    role = if (state.isEditing) Role.Checkbox else Role.Switch,
                                     onValueChange = onUsePasscodeChanged,
                                 ),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(
-                                checked = state.isUsePasscode,
-                                onCheckedChange = null,
-                                enabled = !isSaving
-                            )
-                            Text(stringResource(R.string.use_passcode), style = TextStyles.TextBody)
+                            if (!state.isEditing) BoxFormIcon("f023")
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.use_passcode), style = TextStyles.TextBodyMedium)
+                                Text(
+                                    stringResource(R.string.passcode_desc),
+                                    style = TextStyles.TextCaption,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (state.isEditing) {
+                                Checkbox(state.isUsePasscode, onCheckedChange = null, enabled = !isSaving)
+                            } else {
+                                Switch(state.isUsePasscode, onCheckedChange = null, enabled = !isSaving)
+                            }
                         }
                         if (state.currentBoxDetail?.isHasPasscode == true) {
                             Text(
@@ -211,6 +233,7 @@ fun BoxFormScreen(
                                         when {
                                             passcode.isEmpty() && state.currentBoxDetail?.isHasPasscode == true ->
                                                 stringResource(R.string.box_keep_passcode)
+                                            passcode.isEmpty() -> stringResource(R.string.box_create_pick_passcode)
                                             state.isPasscodeVisible -> passcode
                                             else -> "•".repeat(passcode.length)
                                         },
@@ -258,6 +281,20 @@ fun BoxFormScreen(
                     }
                 }
             }
+            if (!state.isEditing) {
+                HorizontalDivider()
+                Button(
+                    onClick = save,
+                    enabled = canSave,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .widthIn(max = 560.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text(stringResource(R.string.box_create_action))
+                }
+            }
         }
         if (isSaving || state.isLoading) {
             Box(
@@ -271,6 +308,50 @@ fun BoxFormScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxGalleryPreview(name: String, description: String, locked: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.box_create_gallery_preview),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSurfaceVariant,
+        )
+        OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp)
+                    .background(Brush.verticalGradient(listOf(colors.tertiaryContainer, colors.primaryContainer))),
+                contentAlignment = Alignment.Center,
+            ) {
+                BoxFormIcon(
+                    if (locked) "f023" else "f07b",
+                    size = 32,
+                    color = colors.onPrimaryContainer,
+                )
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp)) {
+                Text(
+                    name.trim().ifEmpty { stringResource(R.string.box_create_untitled) },
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    if (locked) stringResource(R.string.gallery_locked) else
+                        description.trim().ifEmpty { stringResource(R.string.box_empty) },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -295,11 +376,16 @@ private fun BoxFormIconButton(
 }
 
 @Composable
-private fun BoxFormIcon(code: String) {
+private fun BoxFormIcon(
+    code: String,
+    size: Int = 20,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current,
+) {
     Text(
         code.toInt(16).toChar().toString(),
         modifier = Modifier.clearAndSetSemantics {},
         style = TextStyles.TextFontAwesomeSolid,
-        fontSize = 20.sp,
+        fontSize = size.sp,
+        color = color,
     )
 }

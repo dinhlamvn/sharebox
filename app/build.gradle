@@ -137,10 +137,6 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
     implementation("androidx.media3:media3-ui:1.11.1")
 
-    // Testing
-    def junit_version = "4.13.2"
-    testImplementation "junit:junit:$junit_version"
-
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
 
     def androidx_core_ktx_version = "1.9.0"

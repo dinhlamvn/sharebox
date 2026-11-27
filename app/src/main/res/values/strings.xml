@@ -316,4 +316,9 @@
     <string name="shared_welcome_sign_in">Sign in</string>
     <string name="shared_welcome_privacy">People you invite can view and comment.</string>
     <string name="shared_welcome_sample_box">Weekend away</string>
+    <string name="box_create_action">Create box</string>
+    <string name="box_create_gallery_preview">Gallery preview</string>
+    <string name="box_create_untitled">Untitled box</string>
+    <string name="box_create_optional_description">Description (optional)</string>
+    <string name="box_create_pick_passcode">Choose a six-digit passcode</string>
 </resources>

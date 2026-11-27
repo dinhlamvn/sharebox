@@ -245,4 +245,9 @@
     <string name="shared_welcome_sign_in">Đăng nhập</string>
     <string name="shared_welcome_privacy">Người được bạn mời có thể xem và bình luận.</string>
     <string name="shared_welcome_sample_box">Chuyến đi cuối tuần</string>
+    <string name="box_create_action">Tạo hộp</string>
+    <string name="box_create_gallery_preview">Xem trước bộ sưu tập</string>
+    <string name="box_create_untitled">Hộp chưa có tên</string>
+    <string name="box_create_optional_description">Mô tả (không bắt buộc)</string>
+    <string name="box_create_pick_passcode">Chọn mật mã sáu chữ số</string>
 </resources>
