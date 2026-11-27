@@ -12,11 +12,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseActivity
 import com.dinhlam.sharebox.base.BaseListAdapter
 import com.dinhlam.sharebox.base.BaseListAdapter.BaseListModel
 import com.dinhlam.sharebox.base.BaseListAdapter.NoHashProp
-import com.dinhlam.sharebox.base.BaseViewModel
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.ActivityBoxListBinding
 import com.dinhlam.sharebox.extensions.doAfterTextChangedDebounce
@@ -128,7 +128,7 @@ class BoxListActivity : BaseActivity<ActivityBoxListBinding>() {
             )
         }
 
-        if (state.asyncLoadBoxes is BaseViewModel.AsyncLoad.Loading) {
+        if (state.asyncLoadBoxes is AsyncLoad.Loading) {
             add(LoadingListModel("loading_more_${state.currentPage}", height = 50.dp()))
         } else if (state.totalBox > state.boxes.size) {
             add(

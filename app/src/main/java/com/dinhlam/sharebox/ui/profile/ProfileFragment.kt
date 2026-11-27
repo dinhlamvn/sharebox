@@ -11,7 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModelFragment
+import com.dinhlam.sharebox.base.BaseStateFragment
 import com.dinhlam.sharebox.databinding.FragmentProfileBinding
 import com.dinhlam.sharebox.extensions.dp
 import com.dinhlam.sharebox.extensions.heightPercentage
@@ -34,7 +34,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ProfileFragment :
-    BaseViewModelFragment<ProfileState, ProfileViewModel, FragmentProfileBinding>() {
+    BaseStateFragment<ProfileState, ProfileStateViewModel, FragmentProfileBinding>() {
 
     override fun onCreateViewBinding(
         inflater: LayoutInflater,
@@ -177,7 +177,7 @@ class ProfileFragment :
     @Inject
     lateinit var router: Router
 
-    override val viewModel: ProfileViewModel by viewModels()
+    override val viewModel: ProfileStateViewModel by viewModels()
 
     override fun onStateChanged(state: ProfileState) {
         adapter.requestBuildListModels()

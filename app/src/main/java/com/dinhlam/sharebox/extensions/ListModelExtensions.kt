@@ -9,7 +9,7 @@ import com.dinhlam.sharebox.model.ShareDetail
 fun ShareDetail.buildListItemListModel(
     onShowMore: (ShareDetail) -> Unit = { },
     onOpenShare: (ShareDetail) -> Unit = { }
-): BaseListAdapter.BaseListModel {
+): ListItemListModel {
 
     fun getRecentlyIcon(shareData: ShareData): String {
         return when (shareData) {

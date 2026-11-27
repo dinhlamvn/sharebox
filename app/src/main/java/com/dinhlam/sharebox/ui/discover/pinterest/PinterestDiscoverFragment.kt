@@ -10,11 +10,11 @@ import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.extensions.showToast
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelFragment
+import com.dinhlam.sharebox.base.BaseStateFragment
 import com.dinhlam.sharebox.databinding.FragmentPinterestDiscoverBinding
 import com.dinhlam.sharebox.extensions.trimmedString
 import com.dinhlam.sharebox.listmodel.LoadingListModel
@@ -26,7 +26,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class PinterestDiscoverFragment :
-    BaseViewModelFragment<PinterestDiscoverState, PinterestDiscoverViewModel, FragmentPinterestDiscoverBinding>() {
+    BaseStateFragment<PinterestDiscoverState, PinterestDiscoverStateViewModel, FragmentPinterestDiscoverBinding>() {
 
     private val createBoxResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -50,7 +50,7 @@ class PinterestDiscoverFragment :
     @Inject
     lateinit var router: Router
 
-    override val viewModel: PinterestDiscoverViewModel by viewModels()
+    override val viewModel: PinterestDiscoverStateViewModel by viewModels()
 
     private val gridLayoutManager by lazy {
         LoadMoreGridLayoutManager(
@@ -91,7 +91,7 @@ class PinterestDiscoverFragment :
     }
 
     override fun onStateChanged(state: PinterestDiscoverState) {
-        val loading = state.asyncSearch is BaseViewModel.AsyncLoad.Loading
+        val loading = state.asyncSearch is AsyncLoad.Loading
         binding.loading.toggle(loading)
         binding.searchButton.isEnabled = !loading
         binding.emptyText.isVisible =

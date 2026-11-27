@@ -5,13 +5,13 @@ import androidx.activity.viewModels
 import androidx.core.os.bundleOf
 import com.dinhlam.sharebox.R
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.databinding.ActivityMyInvitesListingBinding
 import com.dinhlam.sharebox.dialog.optionmenu.BottomSheetOptionsMenuDialogFragment
 import com.dinhlam.sharebox.dialog.text.TextViewerDialogFragment
+import com.dinhlam.sharebox.extensions.openShare
 import com.dinhlam.sharebox.extensions.buildListItemListModel
 import com.dinhlam.sharebox.extensions.dp
-import com.dinhlam.sharebox.extensions.openShare
 import com.dinhlam.sharebox.helper.ShareHelper
 import com.dinhlam.sharebox.listmodel.LoadingListModel
 import com.dinhlam.sharebox.listmodel.TextListModel
@@ -24,13 +24,13 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MyInviteShareListingActivity :
-    BaseViewModelActivity<MyInviteShareListingState, MyInviteShareListingViewModel, ActivityMyInvitesListingBinding>() {
+    BaseStateActivity<MyInviteShareListingState, MyInviteShareListingStateViewModel, ActivityMyInvitesListingBinding>() {
 
     override fun onCreateViewBinding(): ActivityMyInvitesListingBinding {
         return ActivityMyInvitesListingBinding.inflate(layoutInflater)
     }
 
-    override val viewModel: MyInviteShareListingViewModel by viewModels()
+    override val viewModel: MyInviteShareListingStateViewModel by viewModels()
 
     @Inject
     lateinit var router: Router

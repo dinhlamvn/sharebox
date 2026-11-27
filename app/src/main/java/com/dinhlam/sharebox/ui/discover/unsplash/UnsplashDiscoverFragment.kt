@@ -47,9 +47,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import coil.compose.AsyncImage
+import com.dinhlam.sharebox.components.ShareBoxTheme
 import com.dinhlam.sharebox.R
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelFragment
+import com.dinhlam.sharebox.base.AsyncLoad
+import com.dinhlam.sharebox.base.BaseStateFragment
 import com.dinhlam.sharebox.components.AppCardView
 import com.dinhlam.sharebox.components.AppLazyStaggeredGrid
 import com.dinhlam.sharebox.databinding.FragmentUnsplashDiscoverBinding
@@ -60,7 +61,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class UnsplashDiscoverFragment :
-    BaseViewModelFragment<UnsplashDiscoverState, UnsplashDiscoverViewModel, FragmentUnsplashDiscoverBinding>() {
+    BaseStateFragment<UnsplashDiscoverState, UnsplashDiscoverStateViewModel, FragmentUnsplashDiscoverBinding>() {
 
     private val createBoxResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -84,7 +85,7 @@ class UnsplashDiscoverFragment :
     @Inject
     lateinit var router: Router
 
-    override val viewModel: UnsplashDiscoverViewModel by viewModels()
+    override val viewModel: UnsplashDiscoverStateViewModel by viewModels()
     private var composeState by mutableStateOf(UnsplashDiscoverState())
 
     override fun onCreateViewBinding(
@@ -96,14 +97,14 @@ class UnsplashDiscoverFragment :
 
     override fun onStateChanged(state: UnsplashDiscoverState) {
         composeState = state
-        binding.searchButton.isEnabled = state.asyncSearch !is BaseViewModel.AsyncLoad.Loading
+        binding.searchButton.isEnabled = state.asyncSearch !is AsyncLoad.Loading
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         composeState = viewModel.currentState
         binding.searchInput.setText(composeState.query)
-        binding.searchButton.isEnabled = composeState.asyncSearch !is BaseViewModel.AsyncLoad.Loading
+        binding.searchButton.isEnabled = composeState.asyncSearch !is AsyncLoad.Loading
         binding.searchButton.setOnClickListener { submitSearch() }
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -117,7 +118,7 @@ class UnsplashDiscoverFragment :
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
         binding.composeView.setContent {
-            MaterialTheme {
+            ShareBoxTheme(applySafeArea = false) {
                 UnsplashDiscoverContent(
                     state = composeState,
                     onSave = { photo -> onArchive(photo.photoUrl, "Photo by ${photo.photographerName}") },
@@ -157,7 +158,7 @@ class UnsplashDiscoverFragment :
     }
 
     private fun submitSearch() {
-        if (viewModel.currentState.asyncSearch is BaseViewModel.AsyncLoad.Loading) return
+        if (viewModel.currentState.asyncSearch is AsyncLoad.Loading) return
         val query = binding.searchInput.text.trimmedString()
         binding.searchInputLayout.error = if (query.isBlank()) {
             getString(R.string.search_text_required)
@@ -233,11 +234,11 @@ private fun UnsplashDiscoverContent(
             }
 
             when {
-                state.asyncSearch is BaseViewModel.AsyncLoad.Loading && state.photos.isEmpty() -> {
+                state.asyncSearch is AsyncLoad.Loading && state.photos.isEmpty() -> {
                     CircularProgressIndicator(Modifier.align(Alignment.Center))
                 }
 
-                state.asyncSearch is BaseViewModel.AsyncLoad.Failed && state.photos.isEmpty() -> {
+                state.asyncSearch is AsyncLoad.Failed && state.photos.isEmpty() -> {
                     Column(
                         modifier = Modifier
                             .align(Alignment.Center)

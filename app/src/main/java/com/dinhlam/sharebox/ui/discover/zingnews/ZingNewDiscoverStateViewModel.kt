@@ -1,0 +1,102 @@
+package com.dinhlam.sharebox.ui.discover.zingnews
+
+import com.dinhlam.sharebox.base.BaseStateViewModel
+import com.dinhlam.sharebox.data.network.DownloadServices
+import com.dinhlam.sharebox.data.repository.BoxRepository
+import com.dinhlam.sharebox.data.repository.ShareRepository
+import com.dinhlam.sharebox.model.ShareData
+import com.dinhlam.sharebox.model.ZingNewsCategory
+import com.dinhlam.sharebox.model.ZingNewsDiscover
+import dagger.hilt.android.lifecycle.HiltViewModel
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import javax.inject.Inject
+
+@HiltViewModel
+class ZingNewDiscoverStateViewModel @Inject constructor(
+    private val downloadServices: DownloadServices,
+    private val boxRepository: BoxRepository,
+    private val shareRepository: ShareRepository,
+) : BaseStateViewModel<ZingNewsDiscoverState>(ZingNewsDiscoverState()) {
+
+    init {
+        getBoxToArchiveContent()
+        onChange(ZingNewsDiscoverState::activeCategory, ::getZingNewsData)
+    }
+
+    private fun getBoxToArchiveContent() {
+        suspend {
+            boxRepository.findLastActiveBox()
+        }.execute { asyncLoad ->
+            copy(currentBox = asyncLoad.data)
+        }
+    }
+
+    fun setCurrentBoxId(boxId: String) {
+        suspend { boxRepository.findOne(boxId) }.execute { asyncLoad ->
+            copy(currentBox = asyncLoad.data)
+        }
+    }
+
+    fun archiveLink(link: String, title: String?, boxId: String) {
+        suspend {
+            val shareData = ShareData.ShareUrl(link)
+            shareRepository.insert(
+                shareData = shareData,
+                shareNote = title,
+                shareBoxId = boxId,
+                isVideoShare = true
+            )
+            link
+        }.execute { asyncLoad ->
+            copy(asyncLoadArchive = asyncLoad)
+        }
+    }
+
+    private fun getZingNewsData(category: ZingNewsCategory) = getState { state ->
+        suspend {
+            val url = category.url
+            val cachedData = state.cache[url]
+            if (cachedData != null) {
+                url to cachedData
+            } else {
+                val responseBody =
+                    downloadServices.downloadFileWithoutStream(category.url)
+                responseBody.use { body ->
+                    val html = body.string()
+                    val jsoup = Jsoup.parse(html)
+                    val list = getDataFromHTML(jsoup)
+                    url to list
+                }
+            }
+        }.execute { asyncLoad ->
+            copy(
+                asyncLoadZingNewsDiscover = asyncLoad,
+                zingNewsDiscovers = asyncLoad.data?.second ?: zingNewsDiscovers,
+                cache = asyncLoad.data?.let { listPair -> cache.plus(listPair.first to listPair.second) }
+                    ?: cache
+            )
+        }
+    }
+
+    private fun getDataFromHTML(document: Document): List<ZingNewsDiscover> {
+        val articles = document.getElementsByClass("article-title")
+        return articles.map { article ->
+            val aTag = article.getElementsByTag("a")[0]
+            val url = aTag.attr("href")
+            val title = aTag.text()
+            ZingNewsDiscover(title, url)
+        }
+    }
+
+    fun setActiveCategory(zingNewsCategory: ZingNewsCategory) {
+        setState { copy(activeCategory = zingNewsCategory) }
+    }
+
+    fun refresh() {
+        setState { copy(cache = emptyMap()) }
+        getState { state ->
+            getZingNewsData(state.activeCategory)
+        }
+    }
+}

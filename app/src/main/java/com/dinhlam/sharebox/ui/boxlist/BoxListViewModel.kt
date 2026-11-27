@@ -2,7 +2,7 @@ package com.dinhlam.sharebox.ui.boxlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dinhlam.sharebox.base.BaseViewModel
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.StateManager
 import com.dinhlam.sharebox.common.AppConsts
 import com.dinhlam.sharebox.data.repository.BoxRepository
@@ -28,6 +28,11 @@ class BoxListViewModel @Inject constructor(
         fetchTotalBox()
     }
 
+    override fun onCleared() {
+        stateManager.close()
+        super.onCleared()
+    }
+
     fun reload() {
         stateManager.set(ResetBoxListEvent)
         fetchBoxes(page = 0, append = false)
@@ -39,17 +44,17 @@ class BoxListViewModel @Inject constructor(
     }
 
     private fun fetchBoxes(page: Int, append: Boolean) {
-        stateManager.set(SetBoxListEvent(BaseViewModel.AsyncLoad.Loading, append))
+        stateManager.set(SetBoxListEvent(AsyncLoad.Loading, append))
         viewModelScope.launch {
             val result = try {
-                BaseViewModel.AsyncLoad.Success(
+                AsyncLoad.Success(
                     boxRepository.find(
                         AppConsts.NUMBER_VISIBLE_BOX,
                         page * AppConsts.NUMBER_VISIBLE_BOX
                     )
                 )
             } catch (error: Throwable) {
-                BaseViewModel.AsyncLoad.Failed(error)
+                AsyncLoad.Failed(error)
             }
             stateManager.set(SetBoxListEvent(result, append))
         }
@@ -68,7 +73,7 @@ class BoxListViewModel @Inject constructor(
 
     fun loadNextPage() = stateManager.get { state ->
         if (state.boxes.size >= state.totalBox ||
-            state.asyncLoadBoxes is BaseViewModel.AsyncLoad.Loading
+            state.asyncLoadBoxes is AsyncLoad.Loading
         ) {
             return@get
         }

@@ -79,8 +79,10 @@ interface ShareDao {
         """
         SELECT s.* 
         FROM share as s
-        WHERE s.share_box_id = :boxId AND s.share_data LIKE '%' || :searchQuery || '%'
-        ORDER BY s.share_date DESC
+        WHERE s.share_box_id = :boxId
+        AND (:searchQuery = '' OR instr(lower(s.share_data), lower(:searchQuery)) > 0
+            OR instr(lower(s.share_note), lower(:searchQuery)) > 0)
+        ORDER BY s.share_date DESC, s.id DESC
         LIMIT :limit
         OFFSET :offset
     """

@@ -1,0 +1,63 @@
+{
+  "rules": {
+    "sharedBoxInbox": {
+      "$member": {
+        ".read": "auth != null && auth.uid == $member",
+        "$owner": {
+          "$box": {
+            ".write": "auth != null && auth.uid == $owner",
+            ".validate": "newData.val() == true"
+          }
+        }
+      }
+    },
+    "sharedBoxes": {
+      "$owner": {
+        "$box": {
+          "title": {
+            ".read": "auth != null && (auth.uid == $owner || root.child('sharedBoxes').child($owner).child($box).child('members').child(auth.uid).val() == true)",
+            ".write": "auth != null && auth.uid == $owner && newData.exists()",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "members": {
+            ".read": "auth != null && auth.uid == $owner",
+            "$member": {
+              ".read": "auth != null && auth.uid == $member",
+              ".write": "auth != null && auth.uid == $owner && root.child('sharedBoxes').child($owner).child($box).child('title').exists()",
+              ".validate": "newData.val() == true"
+            }
+          },
+          "posts": {
+            ".read": "auth != null && (auth.uid == $owner || root.child('sharedBoxes').child($owner).child($box).child('members').child(auth.uid).val() == true) && query.orderByChild == 'created' && query.limitToLast != null && query.limitToLast <= 20",
+            ".indexOn": ["created"],
+            "$post": {
+              ".write": "auth != null && auth.uid == $owner && root.child('sharedBoxes').child($owner).child($box).child('title').exists() && !data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren(['kind','title','text','created']) && ((newData.child('kind').val() == 'photo' || newData.child('kind').val() == 'file') == newData.child('attachment').exists())",
+              "kind": { ".validate": "newData.val() == 'photo' || newData.val() == 'file' || newData.val() == 'note' || newData.val() == 'link'" },
+              "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160" },
+              "text": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+              "created": { ".validate": "newData.isNumber() && newData.val() == now" },
+              "attachment": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 699052" },
+              "$other": { ".validate": false }
+            }
+          },
+          "comments": {
+            "$post": {
+              ".read": "auth != null && (auth.uid == $owner || root.child('sharedBoxes').child($owner).child($box).child('members').child(auth.uid).val() == true) && query.orderByChild == 'created' && query.limitToLast != null && query.limitToLast <= 100",
+              ".indexOn": ["created"],
+              "$comment": {
+                ".write": "auth != null && (auth.uid == $owner || root.child('sharedBoxes').child($owner).child($box).child('members').child(auth.uid).val() == true) && root.child('sharedBoxes').child($owner).child($box).child('posts').child($post).exists() && !data.exists() && newData.exists() && newData.child('uid').val() == auth.uid",
+                ".validate": "newData.hasChildren(['uid','author','text','created'])",
+                "uid": { ".validate": "newData.val() == auth.uid" },
+                "author": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+                "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1500" },
+                "created": { ".validate": "newData.isNumber() && newData.val() == now" },
+                "$other": { ".validate": false }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

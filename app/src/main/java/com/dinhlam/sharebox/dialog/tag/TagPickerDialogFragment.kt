@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,8 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
+import com.dinhlam.sharebox.components.ShareBoxTheme
 import com.dinhlam.sharebox.R
-import com.dinhlam.sharebox.base.BaseViewModelDialogFragment
+import com.dinhlam.sharebox.base.BaseStateDialogFragment
 import com.dinhlam.sharebox.components.AppLazyGrid
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.data.local.entity.Tag
@@ -41,7 +41,7 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class TagPickerDialogFragment :
-    BaseViewModelDialogFragment<TagPickerState, TagPickerViewModel, DialogFragmentTagPickerBinding>() {
+    BaseStateDialogFragment<TagPickerState, TagPickerStateViewModel, DialogFragmentTagPickerBinding>() {
 
     companion object {
         @JvmStatic
@@ -63,7 +63,7 @@ class TagPickerDialogFragment :
         return DialogFragmentTagPickerBinding.inflate(inflater, container, false)
     }
 
-    override val viewModel: TagPickerViewModel by viewModels()
+    override val viewModel: TagPickerStateViewModel by viewModels()
 
     private var composeState by mutableStateOf<TagPickerState?>(null)
 
@@ -78,8 +78,8 @@ class TagPickerDialogFragment :
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
         binding.tagGrid.setContent {
-            MaterialTheme {
-                val state = composeState ?: return@MaterialTheme
+            ShareBoxTheme(applySafeArea = false) {
+                val state = composeState ?: return@ShareBoxTheme
                 TagGrid(
                     tags = state.tags,
                     selectedTagId = state.tagIdPicked,

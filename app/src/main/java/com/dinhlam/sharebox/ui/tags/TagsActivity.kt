@@ -9,20 +9,20 @@ import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseDialogFragment
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.ActivityTagsBinding
 import com.dinhlam.sharebox.dialog.optionmenu.BottomSheetOptionsMenuDialogFragment
 import com.dinhlam.sharebox.dialog.tag.TagPickerDialogFragment
+import com.dinhlam.sharebox.extensions.openShare
 import com.dinhlam.sharebox.extensions.asColorInt
 import com.dinhlam.sharebox.extensions.buildListItemListModel
 import com.dinhlam.sharebox.extensions.dp
 import com.dinhlam.sharebox.extensions.dpF
 import com.dinhlam.sharebox.extensions.getColorCompat
-import com.dinhlam.sharebox.extensions.openShare
 import com.dinhlam.sharebox.helper.ShareHelper
 import com.dinhlam.sharebox.listmodel.LoadingListModel
 import com.dinhlam.sharebox.listmodel.TextListModel
@@ -35,7 +35,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class TagsActivity : BaseViewModelActivity<TagsState, TagsViewModel, ActivityTagsBinding>(),
+class TagsActivity : BaseStateActivity<TagsState, TagsStateViewModel, ActivityTagsBinding>(),
     BottomSheetOptionsMenuDialogFragment.OnOptionItemSelectedListener {
 
     override fun onCreateViewBinding(): ActivityTagsBinding {
@@ -50,7 +50,7 @@ class TagsActivity : BaseViewModelActivity<TagsState, TagsViewModel, ActivityTag
 
     private val shareAdapter = BaseListAdapter.create {
         getState(viewModel) { state ->
-            if (state.asyncLoadShare is BaseViewModel.AsyncLoad.Loading) {
+            if (state.asyncLoadShare is AsyncLoad.Loading) {
                 return@getState LoadingListModel("loading").attachTo(this)
             }
 
@@ -98,7 +98,7 @@ class TagsActivity : BaseViewModelActivity<TagsState, TagsViewModel, ActivityTag
         )
     }
 
-    override val viewModel: TagsViewModel by viewModels()
+    override val viewModel: TagsStateViewModel by viewModels()
 
     override fun onStateChanged(state: TagsState) {
         binding.tagView.isVisible = state.tagActive != null

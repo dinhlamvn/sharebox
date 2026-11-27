@@ -7,9 +7,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.os.bundleOf
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.ActivityTrashBinding
 import com.dinhlam.sharebox.dialog.optionmenu.BottomSheetOptionsMenuDialogFragment
@@ -30,7 +30,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class TrashActivity :
-    BaseViewModelActivity<TrashState, TrashViewModel, ActivityTrashBinding>(),
+    BaseStateActivity<TrashState, TrashStateViewModel, ActivityTrashBinding>(),
     BottomSheetOptionsMenuDialogFragment.OnOptionItemSelectedListener {
 
     private val restoreShareToBoxLauncher =
@@ -47,7 +47,7 @@ class TrashActivity :
         return ActivityTrashBinding.inflate(layoutInflater)
     }
 
-    override val viewModel: TrashViewModel by viewModels()
+    override val viewModel: TrashStateViewModel by viewModels()
 
     override fun onStateChanged(state: TrashState) {
         shareAdapter.requestBuildListModels()
@@ -56,7 +56,7 @@ class TrashActivity :
     private val layoutManager by lazy {
         LoadMoreLinearLayoutManager(this, willTriggerLoadMore = {
             getState(viewModel) { state ->
-                state.canLoadMore && state.asyncLoadLoadMoreShares !is BaseViewModel.AsyncLoad.Loading
+                state.canLoadMore && state.asyncLoadLoadMoreShares !is AsyncLoad.Loading
             }
         }) {
             viewModel.loadMores()

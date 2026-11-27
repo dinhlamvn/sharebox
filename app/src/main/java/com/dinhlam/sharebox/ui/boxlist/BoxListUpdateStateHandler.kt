@@ -1,6 +1,6 @@
 package com.dinhlam.sharebox.ui.boxlist
 
-import com.dinhlam.sharebox.base.BaseViewModel.AsyncLoad
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.UpdateStateEvent
 import com.dinhlam.sharebox.base.UpdateStateHandler
 import com.dinhlam.sharebox.base.handlerOf
@@ -22,9 +22,9 @@ data class SetSearchBoxesEvent(
     val isSearching: Boolean
 ) : UpdateStateEvent
 
-class BoxListUpdateStateHandler : UpdateStateHandler<BoxListState, UpdateStateEvent>() {
+class BoxListUpdateStateHandler : UpdateStateHandler<BoxListState>() {
 
-    override val eventHandlers: Map<KClass<UpdateStateEvent>, (BoxListState, UpdateStateEvent) -> BoxListState>
+    override val eventHandlers: Map<KClass<out UpdateStateEvent>, (BoxListState, UpdateStateEvent) -> BoxListState>
         get() = mapOf(
             handlerOf<BoxListState, SetBoxListEvent> { state, event ->
                 state.copy(

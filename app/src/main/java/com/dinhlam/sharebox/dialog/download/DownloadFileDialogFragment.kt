@@ -10,7 +10,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
-import com.dinhlam.sharebox.base.BaseViewModelDialogFragment
+import com.dinhlam.sharebox.base.BaseStateDialogFragment
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.DialogFragmentDownloadFileBinding
 import com.dinhlam.sharebox.extensions.asHumanReadableSize
@@ -27,7 +27,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class DownloadFileDialogFragment :
-    BaseViewModelDialogFragment<DownloadFileState, DownloadFileViewModel, DialogFragmentDownloadFileBinding>() {
+    BaseStateDialogFragment<DownloadFileState, DownloadFileStateViewModel, DialogFragmentDownloadFileBinding>() {
 
     companion object {
         @JvmStatic
@@ -52,7 +52,7 @@ class DownloadFileDialogFragment :
     @Inject
     lateinit var router: Router
 
-    override val viewModel: DownloadFileViewModel by viewModels()
+    override val viewModel: DownloadFileStateViewModel by viewModels()
 
     override fun onStateChanged(state: DownloadFileState) {
 

@@ -7,9 +7,9 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.viewModels
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.databinding.ActivityMyInvitesBinding
 import com.dinhlam.sharebox.databinding.DialogLayoutInputBinding
 import com.dinhlam.sharebox.extensions.dp
@@ -26,7 +26,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MyInvitesActivity :
-    BaseViewModelActivity<MyInvitesState, MyInvitesViewModel, ActivityMyInvitesBinding>() {
+    BaseStateActivity<MyInvitesState, MyInvitesStateViewModel, ActivityMyInvitesBinding>() {
 
     @Inject
     lateinit var router: Router
@@ -64,17 +64,17 @@ class MyInvitesActivity :
         return ActivityMyInvitesBinding.inflate(layoutInflater)
     }
 
-    override val viewModel: MyInvitesViewModel by viewModels()
+    override val viewModel: MyInvitesStateViewModel by viewModels()
 
     override fun onStateChanged(state: MyInvitesState) {
         invitedBoxAdapter.requestBuildListModels()
         when (val importBox = state.importBox) {
-            is BaseViewModel.AsyncLoad.Success -> {
+            is AsyncLoad.Success -> {
                 viewModel.consumeImportResult()
                 showToast(R.string.box_import_success)
                 startActivity(router.boxDetail(this, importBox.value.boxId))
             }
-            is BaseViewModel.AsyncLoad.Failed -> {
+            is AsyncLoad.Failed -> {
                 viewModel.consumeImportResult()
                 showToast(R.string.box_import_failed)
             }

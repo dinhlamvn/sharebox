@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -19,11 +18,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.lifecycle.lifecycleScope
 import com.dinhlam.sharebox.extensions.doOnQueryTextChangedDebounce
 import com.dinhlam.sharebox.R
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelFragment
+import com.dinhlam.sharebox.base.AsyncLoad
+import com.dinhlam.sharebox.base.BaseSpanSizeLookup
+import com.dinhlam.sharebox.base.BaseStateFragment
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.DialogLayoutInputBinding
 import com.dinhlam.sharebox.databinding.FragmentHomeBinding
@@ -35,7 +36,6 @@ import com.dinhlam.sharebox.extensions.isWebLink
 import com.dinhlam.sharebox.extensions.openShare
 import com.dinhlam.sharebox.extensions.packageName
 import com.dinhlam.sharebox.extensions.showToast
-import com.dinhlam.sharebox.extensions.takeIfGreaterThanZero
 import com.dinhlam.sharebox.extensions.trimmedString
 import com.dinhlam.sharebox.helper.ShareHelper
 import com.dinhlam.sharebox.helper.UserHelper
@@ -44,13 +44,14 @@ import com.dinhlam.sharebox.model.ShareDetail
 import com.dinhlam.sharebox.router.Router
 import com.dinhlam.sharebox.ui.main.MainActivity
 import com.dinhlam.sharebox.ui.sharereceive.ShareReceiveActivity
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeFragment :
-    BaseViewModelFragment<HomeState, HomeViewModel, FragmentHomeBinding>() {
+    BaseStateFragment<HomeState, HomeStateViewModel, FragmentHomeBinding>() {
 
     private val viewBoxDetailLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -94,7 +95,7 @@ class HomeFragment :
             }
         }
 
-    override val viewModel: HomeViewModel by viewModels()
+    override val viewModel: HomeStateViewModel by viewModels()
 
     @Inject
     lateinit var router: Router
@@ -105,8 +106,16 @@ class HomeFragment :
     @Inject
     lateinit var userHelper: UserHelper
 
+    private var scrollToGalleryStart = false
+
     override fun onStateChanged(state: HomeState) {
-        homeAdapter.requestBuildListModels()
+        homeAdapter.requestBuildListModels {
+            if (scrollToGalleryStart) {
+                view?.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recycler_view)
+                    ?.scrollToPosition(0)
+                scrollToGalleryStart = false
+            }
+        }
     }
 
     private val archiveTextResultLauncher =
@@ -119,26 +128,20 @@ class HomeFragment :
     private val pickImagesResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
-                val clipData = result.data?.clipData ?: return@registerForActivityResult
-                val pickCount =
-                    clipData.itemCount.takeIfGreaterThanZero() ?: return@registerForActivityResult
-                val intent = if (pickCount == 1) {
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "image/*"
-                        component =
-                            ComponentName(packageName, ShareReceiveActivity::class.java.name)
-                        putExtra(Intent.EXTRA_STREAM, clipData.getItemAt(0).uri)
-                    }
-                } else {
-                    Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-                        type = "image/*"
-                        component =
-                            ComponentName(packageName, ShareReceiveActivity::class.java.name)
-                        val list = arrayListOf<Uri>()
-                        for (i in 0 until pickCount) {
-                            list.add(clipData.getItemAt(i).uri)
-                        }
-                        putParcelableArrayListExtra(Intent.EXTRA_STREAM, list)
+                val data = result.data ?: return@registerForActivityResult
+                val images = data.clipData?.let { clip ->
+                    (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+                }.orEmpty().ifEmpty { listOfNotNull(data.data) }
+                if (images.isEmpty()) return@registerForActivityResult
+
+                val intent = Intent(if (images.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
+                    type = "image/*"
+                    component = ComponentName(packageName, ShareReceiveActivity::class.java.name)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    if (images.size == 1) {
+                        putExtra(Intent.EXTRA_STREAM, images.single())
+                    } else {
+                        putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(images))
                     }
                 }
                 startActivity(intent)
@@ -182,7 +185,30 @@ class HomeFragment :
             }
         }
 
-        homeAdapter.attachTo(binding.recyclerView, this)
+        val columns = if (resources.configuration.screenWidthDp >= 600) 4 else 2
+        binding.recyclerView.layoutManager = GridLayoutManager(requireContext(), columns).apply {
+            spanSizeLookup = BaseSpanSizeLookup(homeAdapter, columns) { model, _ ->
+                if (model is GalleryCard) 1 else columns
+            }
+        }
+        homeAdapter.attachTo(binding.recyclerView, viewLifecycleOwner)
+        val group = binding.galleryFilters
+        val filtersById = HomeGalleryFilter.entries.associateBy { View.generateViewId() }
+        filtersById.forEach { (id, filter) ->
+            group.addView(Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle).apply {
+                this.id = id
+                setText(filter.label)
+                isCheckable = true
+                isCheckedIconVisible = false
+            })
+            if (filter == viewModel.currentState.galleryFilter) group.check(id)
+        }
+        group.setOnCheckedStateChangeListener { _, checkedIds ->
+            filtersById[checkedIds.firstOrNull()]?.let { filter ->
+                scrollToGalleryStart = true
+                viewModel.setGalleryFilter(filter)
+            }
+        }
         // Let the header expand before a downward pull starts a refresh.
         var appBarOffset = 0
         binding.homeAppBar.addOnOffsetChangedListener(
@@ -203,6 +229,7 @@ class HomeFragment :
                 .setItems(arrayOf(
                     getString(R.string.library_add_files),
                     getString(R.string.library_add_photos),
+                    getString(R.string.link),
                     getString(R.string.library_add_note),
                     getString(R.string.checklist),
                     getString(R.string.library_new_folder),
@@ -210,16 +237,17 @@ class HomeFragment :
                     when (choice) {
                         0 -> requestArchiveFile()
                         1 -> requestArchiveImages()
-                        2 -> archiveTextResultLauncher.launch(router.textInput(requireContext(), null, null, false))
-                        3 -> startActivity(router.checkList(requireContext(), null))
-                        4 -> requestCreateBox()
+                        2 -> showDialogInputLink()
+                        3 -> archiveTextResultLauncher.launch(router.textInput(requireContext(), null, null, false))
+                        4 -> startActivity(router.checkList(requireContext(), null))
+                        5 -> requestCreateBox()
                     }
                 }.show()
         }
 
         onChange(HomeState::asyncLoadSave) { asyncLoad ->
-            binding.loading.isVisible = asyncLoad is BaseViewModel.AsyncLoad.Loading
-            if (asyncLoad is BaseViewModel.AsyncLoad.Success) {
+            binding.loading.isVisible = asyncLoad is AsyncLoad.Loading
+            if (asyncLoad is AsyncLoad.Success) {
                 viewModel.refresh()
             }
         }
@@ -227,6 +255,10 @@ class HomeFragment :
         binding.swipeRefreshLayout.setOnRefreshListener {
             binding.swipeRefreshLayout.isRefreshing = false
             viewModel.refresh()
+        }
+
+        binding.buttonSharedBoxes.setOnClickListener {
+            startActivity(com.dinhlam.sharebox.ui.sharedbox.SharedBoxesActivity.intent(requireContext()))
         }
 
         binding.iconSetting.setOnClickListener {

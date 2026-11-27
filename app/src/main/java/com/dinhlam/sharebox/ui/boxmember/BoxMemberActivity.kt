@@ -9,7 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.dinhlam.sharebox.R
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.databinding.ActivityBoxMemberBinding
 import com.dinhlam.sharebox.databinding.DialogLayoutInputBinding
 import com.dinhlam.sharebox.extensions.showToast
@@ -25,7 +25,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class BoxMemberActivity :
-    BaseViewModelActivity<BoxMemberState, BoxMemberViewModel, ActivityBoxMemberBinding>() {
+    BaseStateActivity<BoxMemberState, BoxMemberStateViewModel, ActivityBoxMemberBinding>() {
 
     @Inject
     lateinit var userHelper: UserHelper
@@ -68,7 +68,7 @@ class BoxMemberActivity :
         return ActivityBoxMemberBinding.inflate(layoutInflater)
     }
 
-    override val viewModel: BoxMemberViewModel by viewModels()
+    override val viewModel: BoxMemberStateViewModel by viewModels()
 
     override fun onStateChanged(state: BoxMemberState) {
         memberAdapter.requestBuildListModels()

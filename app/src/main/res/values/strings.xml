@@ -200,7 +200,7 @@
     <string name="tag_picker_dialog_title">Choose a tag</string>
     <string name="tags">Tags</string>
     <string name="view_tags">View tags</string>
-    <string name="update_passcode_desc">A passcode is set. Tap “Use passcode” to change it.</string>
+    <string name="update_passcode_desc">Choose a new passcode to replace the current one.</string>
     <string name="require_input_passcode">Enter a passcode</string>
     <string name="listing">Listing</string>
     <string name="edit_checklist">Edit checklist</string>
@@ -292,4 +292,28 @@
     <string name="guideline_heading">Your ShareBox guide</string>
     <string name="guideline_back">Back</string>
     <string name="guideline_step">Step %1$d of %2$d</string>
+    <string name="box_detail_clear_search">Clear search</string>
+    <string name="box_form_show_passcode">Show passcode</string>
+    <string name="box_form_hide_passcode">Hide passcode</string>
+    <string name="box_items_load_failed">Couldn’t load this box.</string>
+    <string name="box_empty">This box is empty.</string>
+    <string name="box_load_more">Load more</string>
+    <string name="box_retry_load">Retry</string>
+    <string name="box_keep_passcode">Keep current passcode</string>
+    <string name="gallery_title">Your collections</string>
+    <string name="gallery_subtitle">Browse the photos, files, and ideas you’ve saved.</string>
+    <string name="gallery_boxes">Boxes</string>
+    <string name="gallery_recent">Recent saves</string>
+    <string name="gallery_all">All</string>
+    <string name="gallery_links">Links</string>
+    <string name="gallery_notes">Notes</string>
+    <string name="gallery_locked">Protected box</string>
+    <string name="gallery_no_filter_results">No items match this filter.</string>
+    <string name="shared_boxes_title">Shared boxes</string>
+    <string name="shared_boxes_publish">Publish to shared box</string>
+    <string name="shared_welcome_headline">Share a little of your day.</string>
+    <string name="shared_welcome_body">Put photos, notes, and links in a private box. Invite people to see what you share and leave comments.</string>
+    <string name="shared_welcome_sign_in">Sign in</string>
+    <string name="shared_welcome_privacy">People you invite can view and comment.</string>
+    <string name="shared_welcome_sample_box">Weekend away</string>
 </resources>

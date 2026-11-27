@@ -3,39 +3,61 @@ package com.dinhlam.sharebox.ui.boxdetail
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.view.MenuItem
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.view.isVisible
-import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.Composable
 import com.dinhlam.sharebox.R
-import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.AsyncLoad
+import com.dinhlam.sharebox.base.ComposeStateActivity
+import com.dinhlam.sharebox.base.StateManager
 import com.dinhlam.sharebox.common.AppExtras
-import com.dinhlam.sharebox.databinding.ActivityBoxDetailBinding
-import com.dinhlam.sharebox.extensions.buildListItemListModel
-import com.dinhlam.sharebox.extensions.doOnQueryTextChangedDebounce
-import com.dinhlam.sharebox.extensions.dp
 import com.dinhlam.sharebox.extensions.openShare
 import com.dinhlam.sharebox.extensions.showToast
 import com.dinhlam.sharebox.helper.ShareHelper
-import com.dinhlam.sharebox.helper.UserHelper
-import com.dinhlam.sharebox.listmodel.LoadingListModel
-import com.dinhlam.sharebox.listmodel.TextListModel
-import com.dinhlam.sharebox.listmodel.VerticalDividerListModel
 import com.dinhlam.sharebox.model.ShareDetail
-import com.dinhlam.sharebox.model.Spacing
-import com.dinhlam.sharebox.recyclerview.LoadMoreLinearLayoutManager
 import com.dinhlam.sharebox.router.Router
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class BoxDetailActivity :
-    BaseViewModelActivity<BoxDetailState, BoxDetailViewModel, ActivityBoxDetailBinding>() {
+class BoxDetailActivity : ComposeStateActivity<BoxDetailState>() {
+
+    private var passcodePromptPending = false
+
+    @Composable
+    override fun ContentView() {
+        BoxDetailScreen(
+            viewModel,
+            onBack = { onBackPressedDispatcher.onBackPressed() },
+            onEdit = {
+                getState(BoxDetailState::boxDetail)?.let { box ->
+                    editBoxResultLauncher.launch(router.boxForm(this, box.boxId))
+                }
+            },
+            onDelete = ::confirmDeleteBox,
+            onTransfer = {
+                if (!getState(BoxDetailState::requirePasscode)) {
+                    val id = getState(BoxDetailState::boxDetail)?.boxId
+                    startActivity(
+                        Intent(
+                            this,
+                            com.dinhlam.sharebox.ui.transfer.TransferActivity::class.java
+                        ).putExtra(AppExtras.EXTRA_BOX_ID, id)
+                    )
+                }
+            },
+            onRefresh = viewModel::refresh,
+            onOpenShare = ::openShare,
+            onShowMore = ::showMore,
+        )
+    }
+
+    private val viewModel: BoxDetailStateViewModel by viewModels()
+
+    override val stateManager: StateManager<BoxDetailState>
+        get() = viewModel.stateManager
 
     private val editBoxResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -46,71 +68,18 @@ class BoxDetailActivity :
             }
         }
 
-    override fun onCreateViewBinding(): ActivityBoxDetailBinding {
-        return ActivityBoxDetailBinding.inflate(layoutInflater)
-    }
-
-    override val viewModel: BoxDetailViewModel by viewModels()
-
     private val passcodeConfirmResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            passcodePromptPending = false
             if (result.resultCode == Activity.RESULT_OK) {
-                viewModel.loadShares()
+                viewModel.unlock()
             } else {
                 showToast(R.string.error_require_passcode)
                 finish()
             }
         }
 
-    override fun onStateChanged(state: BoxDetailState) {
-        val isOwner = userHelper.getCurrentUserId() == state.boxDetail?.createdBy
-        binding.iconEdit.isVisible = isOwner
-        binding.iconDelete.isVisible = isOwner
-        binding.iconUpload.isVisible = isOwner
-        shareAdapter.requestBuildListModels()
-        binding.toolbar.title = state.boxDetail?.boxName
-        binding.toolbar.subtitle = state.boxDetail?.boxDesc
-    }
-
-    private val layoutManager by lazy {
-        LoadMoreLinearLayoutManager(this, willTriggerLoadMore = {
-            getState(viewModel) { state ->
-                state.canLoadMore && state.asyncLoadLoadMoreShares !is BaseViewModel.AsyncLoad.Loading
-            }
-        }) {
-            viewModel.loadMores()
-        }
-    }
-
-    private val shareAdapter = BaseListAdapter.create {
-        getState(viewModel) { state ->
-            if (state.boxDetail == null || state.requirePasscode) {
-                return@getState LoadingListModel("loading", height = 100.dp).attachTo(this)
-            }
-
-            if (state.isRefreshing) {
-                LoadingListModel("top_loading", height = 50.dp).attachTo(this)
-            }
-
-            if (state.shares.isEmpty()) {
-                TextListModel(
-                    "text_empty", getString(R.string.no_result)
-                ).attachTo(this)
-            } else {
-                state.shares.forEachIndexed { idx, shareDetail ->
-                    shareDetail.buildListItemListModel(::showMore, ::openShare)
-                        .attachTo(this)
-
-                    VerticalDividerListModel(
-                        "share_divider_$idx",
-                        margin = Spacing.Horizontal(16.dp(), 16.dp())
-                    ).attachTo(this)
-                }
-
-                LoadingListModel("home_loading_more_${state.currentPage}").attachTo(this) { state.canLoadMore && state.shares.size > 3 }
-            }
-        }
-    }
+    override fun onStateChanged(state: BoxDetailState) = Unit
 
     @Inject
     lateinit var router: Router
@@ -118,66 +87,28 @@ class BoxDetailActivity :
     @Inject
     lateinit var shareHelper: ShareHelper
 
-    @Inject
-    lateinit var userHelper: UserHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        passcodePromptPending = savedInstanceState?.getBoolean("passcodePromptPending") == true
 
         onBackPressedDispatcher.addCallback {
             setResult(
-                Activity.RESULT_OK,
-                Intent().putExtra(
-                    AppExtras.EXTRA_BOX_DETAIL,
-                    getState(viewModel, BoxDetailState::boxDetail)
+                RESULT_OK, Intent().putExtra(
+                    AppExtras.EXTRA_BOX_DETAIL, getState(BoxDetailState::boxDetail)
                 )
             )
             finish()
         }
 
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-
-        binding.iconEdit.setOnClickListener {
-            val boxDetail =
-                getState(viewModel, BoxDetailState::boxDetail) ?: return@setOnClickListener
-            editBoxResultLauncher.launch(router.boxForm(this, boxDetail.boxId))
-        }
-
-        binding.iconDelete.setOnClickListener {
-            confirmDeleteBox()
-        }
-
-        binding.iconUpload.setOnClickListener {
-            if (!getState(viewModel, BoxDetailState::requirePasscode)) {
-                val id = getState(viewModel, BoxDetailState::boxDetail)?.boxId
-                startActivity(Intent(this, com.dinhlam.sharebox.ui.transfer.TransferActivity::class.java)
-                    .putExtra(AppExtras.EXTRA_BOX_ID, id))
-            }
-        }
-
-        binding.recyclerView.layoutManager = layoutManager
-        shareAdapter.attachTo(binding.recyclerView, this)
-
-        binding.swipeRefreshLayout.setOnRefreshListener {
-            binding.swipeRefreshLayout.isRefreshing = false
-            if (getState(viewModel, BoxDetailState::requirePasscode)) {
-                return@setOnRefreshListener
-            }
-            viewModel.doOnRefresh()
-        }
-
-        binding.searchView.doOnQueryTextChangedDebounce(
-            scope = lifecycleScope,
-            block = viewModel::setSearchQuery
-        )
-
-        onChange(BoxDetailState::boxDetail, BoxDetailState::searchQuery) { boxDetail, _ ->
+        onChange(BoxDetailState::boxDetail) { boxDetail ->
             if (boxDetail == null) {
                 return@onChange
             }
-            val isRequirePasscode = getState(viewModel, BoxDetailState::requirePasscode)
-            if (boxDetail.isHasPasscode && isRequirePasscode) {
+            val isRequirePasscode = getState(BoxDetailState::requirePasscode)
+            if (!isRequirePasscode || passcodePromptPending) return@onChange
+            if (boxDetail.isHasPasscode) {
+                passcodePromptPending = true
                 val intent = router.passcodeIntent(
                     this, boxDetail.passcode,
                     desc = getString(
@@ -187,68 +118,39 @@ class BoxDetailActivity :
                 )
                 passcodeConfirmResultLauncher.launch(intent)
             } else {
-                viewModel.loadShares()
-            }
-        }
-
-        onChange(BoxDetailState::asyncLoadSave) { asyncLoad ->
-            binding.loading.isVisible = asyncLoad is BaseViewModel.AsyncLoad.Loading
-            if (asyncLoad is BaseViewModel.AsyncLoad.Success) {
-                viewModel.updateShare(asyncLoad.value)
+                viewModel.unlock()
             }
         }
 
         onChange(BoxDetailState::asyncLoadDeleteBox) { asyncLoad ->
-            binding.loading.isVisible = asyncLoad is BaseViewModel.AsyncLoad.Loading
-            if (asyncLoad is BaseViewModel.AsyncLoad.Success && asyncLoad.value) {
+            if (asyncLoad is AsyncLoad.Success && asyncLoad.value) {
                 setResult(Activity.RESULT_OK)
                 finish()
-            } else if (asyncLoad is BaseViewModel.AsyncLoad.Success) {
+            } else if (asyncLoad.completed) {
                 showToast(R.string.error_delete_box)
             }
         }
-
-        onChange(BoxDetailState::asyncLoadExportBox) { asyncLoad ->
-            binding.loading.isVisible = asyncLoad is BaseViewModel.AsyncLoad.Loading
-            when (asyncLoad) {
-                is BaseViewModel.AsyncLoad.Success -> {
-                    viewModel.consumeExportResult()
-                    showToast(R.string.box_export_success)
-                }
-                is BaseViewModel.AsyncLoad.Failed -> {
-                    viewModel.consumeExportResult()
-                    showToast(R.string.box_export_failed)
-                }
-                else -> Unit
-            }
-        }
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home) {
-            onBackPressedDispatcher.onBackPressed()
-            return true
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     private fun showMore(share: ShareDetail) {
-        shareHelper.showMore(this, share, viewModel::loadShares)
+        shareHelper.showMore(this, share, viewModel::refresh)
     }
 
     private fun confirmDeleteBox() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_confirm)
+        MaterialAlertDialogBuilder(this).setTitle(R.string.dialog_confirm)
             .setMessage(R.string.confirm_delete_box)
             .setPositiveButton(R.string.delete) { _, _ ->
                 viewModel.deleteBox()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+            }.setNegativeButton(R.string.cancel, null).show()
     }
 
     private fun openShare(shareDetail: ShareDetail) {
         openShare(supportFragmentManager, shareDetail, router, shareHelper)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("passcodePromptPending", passcodePromptPending)
     }
 
     override fun onResume() {

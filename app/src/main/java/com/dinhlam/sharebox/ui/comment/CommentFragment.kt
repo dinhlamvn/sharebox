@@ -11,7 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
-import com.dinhlam.sharebox.base.BaseBottomSheetViewModelDialogFragment
+import com.dinhlam.sharebox.base.BaseBottomSheetStateDialogFragment
 import com.dinhlam.sharebox.base.BaseListAdapter
 import com.dinhlam.sharebox.databinding.FragmentCommentBinding
 import com.dinhlam.sharebox.dialog.commentinput.CommentInputDialogFragment
@@ -31,7 +31,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class CommentFragment :
-    BaseBottomSheetViewModelDialogFragment<CommentState, CommentViewModel, FragmentCommentBinding>(),
+    BaseBottomSheetStateDialogFragment<CommentState, CommentStateViewModel, FragmentCommentBinding>(),
     CommentInputDialogFragment.OnSubmitCommentCallback {
 
     override fun onCreateViewBinding(
@@ -51,7 +51,7 @@ class CommentFragment :
     @Inject
     lateinit var router: Router
 
-    override val viewModel: CommentViewModel by viewModels()
+    override val viewModel: CommentStateViewModel by viewModels()
 
     private val adapter = BaseListAdapter.create {
         getState(viewModel) { state ->

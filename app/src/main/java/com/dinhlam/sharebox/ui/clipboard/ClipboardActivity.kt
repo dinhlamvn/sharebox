@@ -35,7 +35,7 @@ class ClipboardActivity : BaseActivity<ActivityClipboardBinding>() {
         }
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         binding.root.post {

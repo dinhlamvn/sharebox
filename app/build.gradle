@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
+    id 'org.jetbrains.kotlin.plugin.compose'
     id 'kotlin-kapt'
     id 'dagger.hilt.android.plugin'
 
@@ -107,9 +108,6 @@ android {
         compose true
         buildConfig true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.9"
-    }
 
     packagingOptions {
         jniLibs {
@@ -123,26 +121,27 @@ android {
 
 dependencies {
     // Compose
-    def composeBom = platform('androidx.compose:compose-bom:2024.02.01')
+    def composeBom = platform('androidx.compose:compose-bom:2024.10.01')
     implementation composeBom
     androidTestImplementation composeBom
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material'
     implementation 'androidx.compose.ui:ui'
-    implementation 'androidx.activity:activity-compose:1.8.2'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
-    implementation 'io.coil-kt:coil-compose:2.6.0'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'io.coil-kt:coil-compose:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
 
     // ExoPlayer
-    implementation("androidx.media3:media3-exoplayer:1.5.1")
-    implementation("androidx.media3:media3-exoplayer-dash:1.5.1")
-    implementation("androidx.media3:media3-ui:1.5.1")
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
+    implementation("androidx.media3:media3-ui:1.11.1")
 
     // Testing
     def junit_version = "4.13.2"
     testImplementation "junit:junit:$junit_version"
 
-    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
 
     def androidx_core_ktx_version = "1.9.0"
     implementation "androidx.core:core-ktx:$androidx_core_ktx_version"
@@ -169,13 +168,13 @@ dependencies {
     kapt "com.github.bumptech.glide:compiler:$glide_version"
 
     // Room
-    def room_version = "2.6.1"
+    def room_version = "2.8.4"
     implementation "androidx.room:room-runtime:$room_version"
     kapt "androidx.room:room-compiler:$room_version"
     implementation "androidx.room:room-ktx:$room_version"
 
     // Hilt
-    def hilt_version = "2.51"
+    def hilt_version = "2.57.2"
     implementation("com.google.dagger:hilt-android:$hilt_version")
     implementation("androidx.hilt:hilt-common:1.3.0")
     implementation("androidx.hilt:hilt-work:1.3.0")

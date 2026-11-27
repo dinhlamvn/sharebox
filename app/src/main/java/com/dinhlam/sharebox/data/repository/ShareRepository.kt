@@ -148,19 +148,19 @@ class ShareRepository @Inject constructor(
         }
     }
 
+    data class BoxItemsPage(val items: List<ShareDetail>, val nextOffset: Int?)
+
     suspend fun findWhereInBox(
         shareBoxId: String,
-        limit: Int,
+        pageSize: Int,
         offset: Int,
-        searchQuery: String?
-    ): List<ShareDetail> {
-        return try {
-            val shares = shareDao.findWhereInBox(shareBoxId, limit, offset, searchQuery.orEmpty())
-            shares.asFlow().mapNotNull(::buildShareDetail).toList()
-        } catch (e: Exception) {
-            Logger.error("Query list share in box $shareBoxId has error: $e")
-            emptyList()
-        }
+        searchQuery: String,
+    ): BoxItemsPage {
+        val rows = shareDao.findWhereInBox(shareBoxId, pageSize + 1, offset, searchQuery)
+        return BoxItemsPage(
+            items = rows.take(pageSize).asFlow().mapNotNull(::buildShareDetail).toList(),
+            nextOffset = (offset + pageSize).takeIf { rows.size > pageSize },
+        )
     }
 
     suspend fun findShareInTrash(limit: Int, offset: Int): List<ShareDetail> {

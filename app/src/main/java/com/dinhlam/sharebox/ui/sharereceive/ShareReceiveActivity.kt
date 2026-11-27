@@ -14,9 +14,10 @@ import androidx.annotation.RequiresApi
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateViewModel
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.common.AppConsts
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.ActivityShareReceiveBinding
@@ -57,7 +58,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ShareReceiveActivity :
-    BaseViewModelActivity<ShareReceiveState, ShareReceiveViewModel, ActivityShareReceiveBinding>() {
+    BaseStateActivity<ShareReceiveState, ShareReceiveStateViewModel, ActivityShareReceiveBinding>() {
 
     private val chooseBoxLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -94,9 +95,9 @@ class ShareReceiveActivity :
         return ActivityShareReceiveBinding.inflate(layoutInflater)
     }
 
-    override val viewModel: ShareReceiveViewModel by viewModels()
+    override val viewModel: ShareReceiveStateViewModel by viewModels()
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleShareData()
@@ -198,13 +199,13 @@ class ShareReceiveActivity :
         }
 
         onChange(ShareReceiveState::asyncLoadArchive) { asyncLoad ->
-            if (asyncLoad is BaseViewModel.AsyncLoad.Loading) {
+            if (asyncLoad is AsyncLoad.Loading) {
                 binding.viewLoading.show()
             } else {
                 binding.viewLoading.hide()
             }
 
-            if (asyncLoad is BaseViewModel.AsyncLoad.Success) {
+            if (asyncLoad is AsyncLoad.Success) {
                 Toast.makeText(this, R.string.shares_success, Toast.LENGTH_SHORT).show()
                 if (isTaskRoot) {
                     finishAndRemoveTask()
@@ -212,7 +213,7 @@ class ShareReceiveActivity :
                     setResult(Activity.RESULT_OK)
                     finish()
                 }
-            } else if (asyncLoad is BaseViewModel.AsyncLoad.Failed) {
+            } else if (asyncLoad is AsyncLoad.Failed) {
                 showToast(asyncLoad.error.message)
             }
         }

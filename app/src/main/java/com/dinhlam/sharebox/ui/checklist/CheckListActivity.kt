@@ -15,10 +15,11 @@ import androidx.core.app.ActivityCompat
 import androidx.core.os.bundleOf
 import androidx.core.text.HtmlCompat
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
 import com.dinhlam.sharebox.base.BaseListAdapter.NoHashProp
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateViewModel
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.data.local.entity.Share
 import com.dinhlam.sharebox.databinding.ActivityCheckListBinding
@@ -51,10 +52,10 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class CheckListActivity :
-    BaseViewModelActivity<CheckListState, CheckListViewModel, ActivityCheckListBinding>(),
+    BaseStateActivity<CheckListState, CheckListStateViewModel, ActivityCheckListBinding>(),
     CheckListDataFormDialogFragment.OnSaveCheckListListener {
 
-    override val viewModel: CheckListViewModel by viewModels()
+    override val viewModel: CheckListStateViewModel by viewModels()
 
     private val chooseBoxLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -166,7 +167,7 @@ class CheckListActivity :
     lateinit var router: Router
 
     override fun onStateChanged(state: CheckListState) {
-        binding.loading.toggle(state.asyncArchive is BaseViewModel.AsyncLoad.Loading)
+        binding.loading.toggle(state.asyncArchive is AsyncLoad.Loading)
         checkListAdapter.requestBuildListModels()
     }
 
@@ -214,7 +215,7 @@ class CheckListActivity :
         }
 
         onChange(CheckListState::asyncArchive) { asyncLoad ->
-            if (asyncLoad is BaseViewModel.AsyncLoad.Success) {
+            if (asyncLoad is AsyncLoad.Success) {
                 setupCheckListAlarm(asyncLoad.value)
                 showToast(
                     getString(
@@ -226,7 +227,7 @@ class CheckListActivity :
                     )
                 )
                 finish()
-            } else if (asyncLoad is BaseViewModel.AsyncLoad.Failed) {
+            } else if (asyncLoad is AsyncLoad.Failed) {
                 showToast(asyncLoad.error.message)
             }
         }

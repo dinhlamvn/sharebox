@@ -10,9 +10,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelFragment
+import com.dinhlam.sharebox.base.BaseStateFragment
 import com.dinhlam.sharebox.databinding.FragmentDownloadBinding
 import com.dinhlam.sharebox.dialog.download.DownloadFileDialogFragment
 import com.dinhlam.sharebox.extensions.asFileExtension
@@ -40,7 +40,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class DownloadFragment :
-    BaseViewModelFragment<DownloadState, DownloadViewModel, FragmentDownloadBinding>() {
+    BaseStateFragment<DownloadState, DownloadStateViewModel, FragmentDownloadBinding>() {
     override fun onCreateViewBinding(
         inflater: LayoutInflater,
         container: ViewGroup?
@@ -57,11 +57,11 @@ class DownloadFragment :
     @Inject
     lateinit var router: Router
 
-    override val viewModel: DownloadViewModel by viewModels()
+    override val viewModel: DownloadStateViewModel by viewModels()
 
     private val adapter = BaseListAdapter.create {
         getState(viewModel) { state ->
-            if (state.asyncLoadDownload is BaseViewModel.AsyncLoad.Loading) {
+            if (state.asyncLoadDownload is AsyncLoad.Loading) {
                 LoadingListModel(
                     "loading",
                     height = ViewGroup.LayoutParams.MATCH_PARENT,

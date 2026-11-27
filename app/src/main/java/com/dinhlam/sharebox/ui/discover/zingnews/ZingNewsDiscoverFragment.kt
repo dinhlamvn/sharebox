@@ -8,9 +8,9 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelFragment
+import com.dinhlam.sharebox.base.BaseStateFragment
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.FragmentZingnewsDiscoverBinding
 import com.dinhlam.sharebox.extensions.dp
@@ -26,7 +26,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ZingNewsDiscoverFragment :
-    BaseViewModelFragment<ZingNewsDiscoverState, ZingNewDiscoverViewModel, FragmentZingnewsDiscoverBinding>() {
+    BaseStateFragment<ZingNewsDiscoverState, ZingNewDiscoverStateViewModel, FragmentZingnewsDiscoverBinding>() {
 
     override fun onCreateViewBinding(
         inflater: LayoutInflater,
@@ -94,10 +94,10 @@ class ZingNewsDiscoverFragment :
         }
     }
 
-    override val viewModel: ZingNewDiscoverViewModel by viewModels()
+    override val viewModel: ZingNewDiscoverStateViewModel by viewModels()
 
     override fun onStateChanged(state: ZingNewsDiscoverState) {
-        binding.loading.toggle(state.asyncLoadZingNewsDiscover is BaseViewModel.AsyncLoad.Loading)
+        binding.loading.toggle(state.asyncLoadZingNewsDiscover is AsyncLoad.Loading)
         categoryAdapter.requestBuildListModels {
             val activePosition = state.zingNewsCategories.indexOf(state.activeCategory)
             if (activePosition >= 0) {

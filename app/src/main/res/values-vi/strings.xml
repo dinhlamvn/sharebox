@@ -190,7 +190,7 @@
     <string name="tag_picker_dialog_title">Chọn nhãn</string>
     <string name="tags">Nhãn</string>
     <string name="view_tags">Xem những chia sẻ với nhãn</string>
-    <string name="update_passcode_desc">Mã bảo mật đã được thiết lập. Nếu bạn muốn thay đổi hoặc xóa, vui lòng nhấn nút \"Sử dụng mã\".</string>
+    <string name="update_passcode_desc">Chọn mật mã mới để thay thế mật mã hiện tại.</string>
     <string name="require_input_passcode">Vui lòng nhập mã bảo mật.</string>
     <string name="listing">Danh sách</string>
     <string name="edit_checklist">Sửa danh sách</string>
@@ -224,4 +224,25 @@
     <string name="guideline_heading">Hướng dẫn ShareBox</string>
     <string name="guideline_back">Quay lại</string>
     <string name="guideline_step">Bước %1$d / %2$d</string>
+    <string name="box_items_load_failed">Không thể tải hộp này.</string>
+    <string name="box_empty">Hộp này đang trống.</string>
+    <string name="box_load_more">Tải thêm</string>
+    <string name="box_retry_load">Thử lại</string>
+    <string name="box_keep_passcode">Giữ mật mã hiện tại</string>
+    <string name="gallery_title">Bộ sưu tập của bạn</string>
+    <string name="gallery_subtitle">Duyệt ảnh, tệp và ý tưởng đã lưu.</string>
+    <string name="gallery_boxes">Hộp</string>
+    <string name="gallery_recent">Đã lưu gần đây</string>
+    <string name="gallery_all">Tất cả</string>
+    <string name="gallery_links">Liên kết</string>
+    <string name="gallery_notes">Ghi chú</string>
+    <string name="gallery_locked">Hộp có mật mã</string>
+    <string name="gallery_no_filter_results">Không có mục nào phù hợp.</string>
+    <string name="shared_boxes_title">Hộp chia sẻ</string>
+    <string name="shared_boxes_publish">Đăng vào hộp chia sẻ</string>
+    <string name="shared_welcome_headline">Chia sẻ một chút về ngày của bạn.</string>
+    <string name="shared_welcome_body">Lưu ảnh, ghi chú và liên kết vào một hộp riêng tư. Mời mọi người xem và bình luận về những gì bạn chia sẻ.</string>
+    <string name="shared_welcome_sign_in">Đăng nhập</string>
+    <string name="shared_welcome_privacy">Người được bạn mời có thể xem và bình luận.</string>
+    <string name="shared_welcome_sample_box">Chuyến đi cuối tuần</string>
 </resources>

@@ -1,6 +1,6 @@
 package com.dinhlam.sharebox.ui.discover.unsplash
 
-import com.dinhlam.sharebox.base.BaseViewModel.AsyncLoad
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.model.UnsplashPhoto
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

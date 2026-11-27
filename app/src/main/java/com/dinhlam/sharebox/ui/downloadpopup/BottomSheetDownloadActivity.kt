@@ -9,9 +9,9 @@ import android.webkit.MimeTypeMap
 import androidx.activity.viewModels
 import androidx.core.net.toUri
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelActivity
+import com.dinhlam.sharebox.base.BaseStateActivity
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.ActivityDownloadBottomSheetBinding
 import com.dinhlam.sharebox.dialog.download.DownloadFileDialogFragment
@@ -37,9 +37,9 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class BottomSheetDownloadActivity :
-    BaseViewModelActivity<BottomSheetDownloadState, BottomSheetDownloadViewModel, ActivityDownloadBottomSheetBinding>() {
+    BaseStateActivity<BottomSheetDownloadState, BottomSheetDownloadStateViewModel, ActivityDownloadBottomSheetBinding>() {
 
-    override val viewModel: BottomSheetDownloadViewModel by viewModels()
+    override val viewModel: BottomSheetDownloadStateViewModel by viewModels()
 
     override fun onStateChanged(state: BottomSheetDownloadState) {
         adapter.requestBuildListModels()
@@ -50,7 +50,7 @@ class BottomSheetDownloadActivity :
 
     private val adapter = BaseListAdapter.create {
         getState(viewModel) { state ->
-            if (state.asyncLoadDownload is BaseViewModel.AsyncLoad.Loading) {
+            if (state.asyncLoadDownload is AsyncLoad.Loading) {
                 LoadingListModel(
                     "loading",
                     height = 200.dp,
@@ -269,7 +269,7 @@ class BottomSheetDownloadActivity :
         handleShareData()
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleShareData()

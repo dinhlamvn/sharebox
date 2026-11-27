@@ -11,9 +11,10 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
-import com.dinhlam.sharebox.base.BaseBottomSheetViewModelDialogFragment
+import com.dinhlam.sharebox.base.AsyncLoad
+import com.dinhlam.sharebox.base.BaseBottomSheetStateDialogFragment
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
+import com.dinhlam.sharebox.base.BaseStateViewModel
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.DialogFragmentBottomSheetShareActionBinding
 import com.dinhlam.sharebox.databinding.DialogLayoutInputBinding
@@ -32,12 +33,12 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class BottomSheetShareActionDialogFragment :
-    BaseBottomSheetViewModelDialogFragment<BottomSheetShareActionState, BottomSheetShareActionViewModel, DialogFragmentBottomSheetShareActionBinding>() {
+    BaseBottomSheetStateDialogFragment<BottomSheetShareActionState, BottomSheetShareActionStateViewModel, DialogFragmentBottomSheetShareActionBinding>() {
 
-    override val viewModel: BottomSheetShareActionViewModel by viewModels()
+    override val viewModel: BottomSheetShareActionStateViewModel by viewModels()
 
     override fun onStateChanged(state: BottomSheetShareActionState) {
-        binding.loading.toggle(state.asyncUpdate is BaseViewModel.AsyncLoad.Loading)
+        binding.loading.toggle(state.asyncUpdate is AsyncLoad.Loading)
         listAdapter.requestBuildListModels()
     }
 
@@ -107,6 +108,10 @@ class BottomSheetShareActionDialogFragment :
             )
 
         when (actionId) {
+            BottomSheetShareActionState.ActionId.PUBLISH_TO_SHARED_BOX -> {
+                startActivity(com.dinhlam.sharebox.ui.sharedbox.SharedBoxesActivity.intent(requireContext(), share.shareId))
+                dismiss()
+            }
             BottomSheetShareActionState.ActionId.SHARE_TO -> shareToOther(share)
             BottomSheetShareActionState.ActionId.EDIT_NOTE -> showDialogInputShareNote(share.shareNote)
             BottomSheetShareActionState.ActionId.MOVE_TO_OTHER_BOX -> onRequestMoveShare()
@@ -129,9 +134,9 @@ class BottomSheetShareActionDialogFragment :
         }
 
         onChange(BottomSheetShareActionState::asyncUpdate) { asyncLoad ->
-            if (asyncLoad is BaseViewModel.AsyncLoad.Success) {
+            if (asyncLoad is AsyncLoad.Success) {
                 dismiss()
-            } else if (asyncLoad is BaseViewModel.AsyncLoad.Failed) {
+            } else if (asyncLoad is AsyncLoad.Failed) {
                 showToast(asyncLoad.error.message)
             }
         }

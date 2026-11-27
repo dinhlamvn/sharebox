@@ -8,9 +8,9 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import com.dinhlam.sharebox.R
+import com.dinhlam.sharebox.base.AsyncLoad
 import com.dinhlam.sharebox.base.BaseListAdapter
-import com.dinhlam.sharebox.base.BaseViewModel
-import com.dinhlam.sharebox.base.BaseViewModelFragment
+import com.dinhlam.sharebox.base.BaseStateFragment
 import com.dinhlam.sharebox.common.AppExtras
 import com.dinhlam.sharebox.databinding.FragmentTiktokDiscoverBinding
 import com.dinhlam.sharebox.extensions.dp
@@ -28,7 +28,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class TiktokDiscoverFragment :
-    BaseViewModelFragment<TiktokDiscoverState, TiktokDiscoverViewModel, FragmentTiktokDiscoverBinding>(),
+    BaseStateFragment<TiktokDiscoverState, TiktokDiscoverStateViewModel, FragmentTiktokDiscoverBinding>(),
     TiktokDiscoverVideoViewerDialogFragment.OnDialogCallback {
 
     override fun onCreateViewBinding(
@@ -120,10 +120,10 @@ class TiktokDiscoverFragment :
         }
     }
 
-    override val viewModel: TiktokDiscoverViewModel by viewModels()
+    override val viewModel: TiktokDiscoverStateViewModel by viewModels()
 
     override fun onStateChanged(state: TiktokDiscoverState) {
-        binding.loading.toggle(state.asyncLoadTiktokDiscover is BaseViewModel.AsyncLoad.Loading)
+        binding.loading.toggle(state.asyncLoadTiktokDiscover is AsyncLoad.Loading)
         categoryAdapter.requestBuildListModels {
             val activePosition = state.categories.indexOf(state.activeCategory)
             if (activePosition >= 0) {
